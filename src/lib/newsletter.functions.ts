@@ -1,0 +1,3 @@
+import {createServerFn} from '@tanstack/react-start';
+import {z} from 'zod';
+export const subscribe=createServerFn({method:'POST'}).inputValidator(z.object({email:z.string().email().max(254),website:z.string().max(100).optional()})).handler(async({data})=>{if(data.website)return {success:true};const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {error}=await supabaseAdmin.from('newsletter_subscriptions').upsert({email:data.email.toLowerCase().trim()},{onConflict:'email',ignoreDuplicates:true});if(error)throw new Error('Subscription could not be saved.');return {success:true};});

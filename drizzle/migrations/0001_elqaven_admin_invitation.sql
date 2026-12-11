@@ -1,0 +1,6 @@
+CREATE TABLE public.invitations(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL UNIQUE, role public.app_role NOT NULL, used_at timestamptz);
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.invitations TO authenticated; GRANT ALL ON public.invitations TO service_role; ALTER TABLE public.invitations ENABLE ROW LEVEL SECURITY;
+CREATE POLICY invitations_admin ON public.invitations FOR ALL TO authenticated USING((select public.has_role((select auth.uid()),'admin'))) WITH CHECK((select public.has_role((select auth.uid()),'admin')));
+INSERT INTO public.invitations(email,role) VALUES('vertun211@gmail.com','admin');
+CREATE FUNCTION public.accept_admin_invitation(_email text,_user_id uuid) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE invitation public.invitations; BEGIN SELECT * INTO invitation FROM public.invitations WHERE lower(email)=lower(_email) AND used_at IS NULL FOR UPDATE; IF FOUND THEN INSERT INTO public.user_roles(user_id,role) VALUES(_user_id,invitation.role) ON CONFLICT(user_id,role) DO NOTHING; UPDATE public.invitations SET used_at=now() WHERE id=invitation.id; END IF; END $$;
+REVOKE ALL ON FUNCTION public.accept_admin_invitation(text,uuid) FROM public,anon,authenticated; GRANT EXECUTE ON FUNCTION public.accept_admin_invitation(text,uuid) TO service_role;

@@ -8,6 +8,20 @@
       "when": 1797007100597,
       "tag": "0000_elqaven_customer_store",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797007245357,
+      "tag": "0001_elqaven_admin_invitation",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797007535652,
+      "tag": "0002_elqaven_payment_settings",
+      "breakpoints": true
     }
   ]
 }

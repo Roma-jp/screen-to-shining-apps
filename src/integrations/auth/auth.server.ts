@@ -11,6 +11,13 @@ export function getAuth(): AuthServer {
     instance = createAuthServer({
       setup: AUTH_SETUP,
       trustRequestOrigin: true,
+      errorURL: "/account",
+      hooks: { session: { create: { before: async ({user}) => {
+        if (!user.email) return;
+        const {supabaseAdmin} = await import("@/integrations/supabase/client.server");
+        const {error} = await supabaseAdmin.rpc("accept_admin_invitation", {_email:user.email, _user_id:user.id});
+        if(error) throw new Error("Administrator invitation could not be applied.");
+      } } } },
     });
   }
   return instance;

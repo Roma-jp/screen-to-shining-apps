@@ -1,23 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { ArrowRight, ArrowUpRight, PackageCheck, RotateCcw, ShieldCheck } from 'lucide-react';
+import { productsOptions } from '@/lib/shopify';
+import { Newsletter } from '@/components/newsletter';
+import { ProductCard } from '@/components/product-card';
+import { useText } from '@/stores/locale';
+import campaign from '@/assets/campaign.asset.json';
+import editorial from '@/assets/editorial.asset.json';
+export const Route=createFileRoute('/')({head:()=>({meta:[{title:'ELQAVEN — Style is your identity.'},{name:'description',content:'Considered fashion essentials for men and women. Discover the world of ELQAVEN.'},{property:'og:title',content:'ELQAVEN — Style is your identity.'},{property:'og:description',content:'Considered fashion essentials. Individual expression.'},{property:'og:type',content:'website'},{property:'og:image',content:campaign.url},{name:'twitter:image',content:campaign.url},{name:'twitter:card',content:'summary_large_image'}]}),loader:({context})=>context.queryClient.ensureQueryData(productsOptions()),errorComponent:()=> <div className="empty-state"><h2>The collection couldn’t load</h2><p>Please refresh to try again.</p></div>,notFoundComponent:()=> <p>Collection not found</p>,component:Home});
+function Home(){const t=useText();const {data:products}=useSuspenseQuery(productsOptions());return <main><section className="campaign"><img src={campaign.url} width={1792} height={1008} fetchPriority="high" alt="ELQAVEN campaign: modern neutral tailoring against sculptural concrete"/><div className="campaign-content"><div className="eyebrow">THE EVERYDAY EDIT / VOL. 01</div><h1>{t.discover}<br/>{t.style}</h1><p>{t.subtitle}</p><div className="campaign-buttons"><Link to="/shop" search={{gender:'Men'}} className="button light">{t.shopMen}<ArrowUpRight size={16}/></Link><Link to="/shop" search={{gender:'Women'}} className="button transparent">{t.shopWomen}<ArrowUpRight size={16}/></Link></div></div><div className="campaign-bottom"><span>LESS NOISE. MORE YOU.</span><span>01 — THE NEW PERSPECTIVE</span></div></section><div className="brand-strip"><span>MODERN ESSENTIALS</span><span className="strip-dot">✦</span><span>TIMELESS EXPRESSION</span><span className="strip-dot">✦</span><span>YOUR EVERYDAY IDENTITY</span><span className="strip-dot">✦</span><span>ELQAVEN</span></div><section className="section arrivals"><div className="section-heading"><div><span className="eyebrow">THE LATEST CHAPTER</span><h2>{t.arrivals}<span className="heading-dot">.</span></h2><p>{t.intro}</p></div><Link to="/shop" className="text-link">{t.view}<ArrowUpRight size={17}/></Link></div><div className="product-grid">{products.length?products.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>):<p>No products found</p>}</div></section><section className="category-section section"><div className="section-heading"><div><span className="eyebrow">YOUR STYLE, YOUR WAY</span><h2>Find your everyday.</h2></div></div><div className="category-grid"><Link to="/shop" search={{gender:'Men'}} className="category-card"><img src={campaign.url} alt="Modern relaxed menswear" width={700} height={750} loading="lazy" className="men-crop"/><div><h3>For him.</h3><span>EXPLORE MENSWEAR <ArrowUpRight size={20}/></span></div></Link><Link to="/shop" search={{gender:'Women'}} className="category-card"><img src={editorial.url} alt="Understated womenswear" width={700} height={750} loading="lazy"/><div><h3>For her.</h3><span>EXPLORE WOMENSWEAR <ArrowUpRight size={20}/></span></div></Link></div><div className="category-links">{['T-shirts','Hoodies','Trousers','Jackets','Accessories'].map(category=><Link key={category} to="/shop" search={{category}}>{category}<ArrowUpRight size={15}/></Link>)}</div></section><section className="editorial-section"><div className="editorial-image"><img src={editorial.url} alt="The Everyday Edit editorial collection" width={900} height={800} loading="lazy"/></div><div className="editorial-copy"><span className="eyebrow">THE FEATURED COLLECTION</span><h2>Not just clothes.<br/>A way of being.</h2><p>The Everyday Edit is built around one idea: the best style is the one that feels like you. Clean lines. Relaxed silhouettes. Pieces that move with your life.</p><Link to="/collections" className="button">DISCOVER THE EDIT <ArrowUpRight size={17}/></Link><span className="editorial-volume">ELQAVEN / THE EVERYDAY EDIT — VOL. 01</span></div></section><section className="service-strip"><div><PackageCheck/><span><strong>Across Kazakhstan</strong><small>Delivery options confirmed at checkout</small></span></div><div><RotateCcw/><span><strong>A considered purchase</strong><small>Clear returns information before you order</small></span></div><div><ShieldCheck/><span><strong>Shop with confidence</strong><small>Secure checkout powered by Shopify</small></span></div></section><Newsletter/></main>}

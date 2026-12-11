@@ -1,0 +1,10 @@
+CREATE TABLE public.store_settings(id text PRIMARY KEY DEFAULT 'main', kaspi_payment_link text, kaspi_link_verified boolean NOT NULL DEFAULT false);
+GRANT SELECT ON public.store_settings TO anon; GRANT SELECT,UPDATE ON public.store_settings TO authenticated; GRANT ALL ON public.store_settings TO service_role; ALTER TABLE public.store_settings ENABLE ROW LEVEL SECURITY;
+CREATE POLICY settings_read ON public.store_settings FOR SELECT TO anon,authenticated USING(true);
+CREATE POLICY settings_update ON public.store_settings FOR UPDATE TO authenticated USING((select public.has_role((select auth.uid()),'admin'))) WITH CHECK((select public.has_role((select auth.uid()),'admin')));
+INSERT INTO public.store_settings(id) VALUES('main');
+CREATE UNIQUE INDEX orders_cart_unique ON public.orders(shopify_cart_id);
+CREATE TABLE public.newsletter_subscriptions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL UNIQUE, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT,DELETE ON public.newsletter_subscriptions TO authenticated; GRANT ALL ON public.newsletter_subscriptions TO service_role; ALTER TABLE public.newsletter_subscriptions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY newsletter_read ON public.newsletter_subscriptions FOR SELECT TO authenticated USING((select public.has_role((select auth.uid()),'admin')));
+CREATE POLICY newsletter_delete ON public.newsletter_subscriptions FOR DELETE TO authenticated USING((select public.has_role((select auth.uid()),'admin')));
